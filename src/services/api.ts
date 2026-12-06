@@ -72,14 +72,28 @@ async function request(endpoint: string, options: RequestInit = {}): Promise<any
 
 export const api = {
   // Auth
-  login: async (email: string, password: string) => {
+  login: async (identifier: string, password: string) => {
     return request('/api/mobile/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ identifier, email: identifier, password }),
     });
   },
 
-  register: async (payload: { name: string; email: string; password: string; phone?: string; address?: string }) => {
+  sendPhoneOtp: async (phone: string) => {
+    return request('/api/auth/send-phone-otp', {
+      method: 'POST',
+      body: JSON.stringify({ phone }),
+    });
+  },
+
+  verifyPhoneOtp: async (phone: string, code: string) => {
+    return request('/api/auth/verify-phone-otp', {
+      method: 'POST',
+      body: JSON.stringify({ phone, code }),
+    });
+  },
+
+  register: async (payload: { name: string; email: string; password: string; phone: string; phoneVerificationToken: string; address?: string }) => {
     return request('/api/mobile/register', {
       method: 'POST',
       body: JSON.stringify(payload),

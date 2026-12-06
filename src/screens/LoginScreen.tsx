@@ -19,24 +19,24 @@ export const LoginScreen = ({ navigation }: any) => {
   const insets = useSafeAreaInsets();
   const { login } = useAuth();
 
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
 
   const handleLogin = async () => {
-    if (!email.trim() || !password.trim()) {
-      Alert.alert('Perhatian', 'Email dan password harus diisi.');
+    if (!identifier.trim() || !password.trim()) {
+      Alert.alert('Perhatian', 'Email / nomor HP dan password harus diisi.');
       return;
     }
 
     try {
       setLoading(true);
-      const res = await login(email.trim(), password);
+      const res = await login(identifier.trim(), password);
       if (res.success) {
         navigation.goBack();
       } else {
-        Alert.alert('Login Gagal', res.error || 'Email atau password salah');
+        Alert.alert('Login Gagal', res.error || 'Email / nomor HP atau password salah');
       }
     } finally {
       setLoading(false);
@@ -44,7 +44,7 @@ export const LoginScreen = ({ navigation }: any) => {
   };
 
   const handleDemoFill = () => {
-    setEmail('user@printwere.com');
+    setIdentifier('user@printwere.com');
     setPassword('user123');
   };
 
@@ -87,18 +87,18 @@ export const LoginScreen = ({ navigation }: any) => {
           <View style={styles.formCard}>
             <Text style={styles.formTitle}>Masuk ke Akun Anda</Text>
 
-            {/* Email */}
+            {/* Email atau Nomor HP */}
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Email</Text>
+              <Text style={styles.fieldLabel}>Email atau Nomor HP</Text>
               <View style={styles.inputRow}>
                 <Mail size={18} color="#94A3B8" />
                 <TextInput
                   style={styles.textInput}
-                  placeholder="nama@email.com"
+                  placeholder="nama@email.com atau 08123456789"
                   placeholderTextColor="#94A3B8"
-                  value={email}
-                  onChangeText={setEmail}
-                  keyboardType="email-address"
+                  value={identifier}
+                  onChangeText={setIdentifier}
+                  keyboardType="default"
                   autoCapitalize="none"
                   autoCorrect={false}
                   returnKeyType="next"

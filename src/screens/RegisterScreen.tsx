@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -12,8 +12,9 @@ import {
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft, User, Mail, Lock, Phone, MapPin, ArrowRight, Eye, EyeOff, Printer } from 'lucide-react-native';
+import { ArrowLeft, User, Mail, Lock, Phone, MapPin, ArrowRight, Eye, EyeOff, Printer, CheckCircle2, ShieldCheck } from 'lucide-react-native';
 import { useAuth } from '../context/AuthContext';
+import { api } from '../services/api';
 
 export const RegisterScreen = ({ navigation }: any) => {
   const insets = useSafeAreaInsets();
@@ -27,9 +28,84 @@ export const RegisterScreen = ({ navigation }: any) => {
   const [loading, setLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
 
+  const [otpCode, setOtpCode] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [phoneVerificationToken, setPhoneVerificationToken] = useState<string | null>(null);
+  const [verifiedPhone, setVerifiedPhone] = useState('');
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown((prev) => prev - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
+
+  useEffect(() => {
+    if (phoneVerificationToken && phone.trim() !== verifiedPhone) {
+      setPhoneVerificationToken(null);
+      setVerifiedPhone('');
+      setOtpSent(false);
+      setOtpCode('');
+    }
+  }, [phone, phoneVerificationToken, verifiedPhone]);
+
+  const handleSendOtp = async () => {
+    const cleanPhone = phone.trim();
+    if (cleanPhone.replace(/\D/g, '').length < 10) {
+      Alert.alert('Perhatian', 'Masukkan nomor WhatsApp / HP yang valid (minimal 10 digit).');
+      return;
+    }
+
+    try {
+      setSendingOtp(true);
+      const res = await api.sendPhoneOtp(cleanPhone);
+      if (res.success) {
+        setOtpSent(true);
+        setResendCooldown(45);
+        Alert.alert('OTP Terkirim', 'Kode OTP 6 digit telah dikirim ke WhatsApp Anda.');
+      } else {
+        Alert.alert('Gagal', res.error || 'Gagal mengirim kode OTP');
+      }
+    } catch (err: any) {
+      Alert.alert('Gagal', err.message || 'Gagal mengirim kode OTP');
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    if (!/^\d{6}$/.test(otpCode.trim())) {
+      Alert.alert('Perhatian', 'Masukkan 6 digit kode OTP.');
+      return;
+    }
+
+    try {
+      setVerifyingOtp(true);
+      const res = await api.verifyPhoneOtp(phone.trim(), otpCode.trim());
+      if (res.success && res.data?.verificationToken) {
+        setPhoneVerificationToken(res.data.verificationToken);
+        setVerifiedPhone(phone.trim());
+        Alert.alert('Berhasil', 'Nomor HP Anda berhasil diverifikasi.');
+      } else {
+        Alert.alert('Verifikasi Gagal', res.error || 'Kode OTP tidak sesuai');
+      }
+    } catch (err: any) {
+      Alert.alert('Verifikasi Gagal', err.message || 'Kode OTP tidak sesuai');
+    } finally {
+      setVerifyingOtp(false);
+    }
+  };
+
   const handleRegister = async () => {
-    if (!name.trim() || !email.trim() || !password.trim()) {
-      Alert.alert('Perhatian', 'Nama, email, dan password wajib diisi.');
+    if (!name.trim() || !email.trim() || !password.trim() || !phone.trim()) {
+      Alert.alert('Perhatian', 'Nama, email, nomor HP, dan password wajib diisi.');
+      return;
+    }
+
+    if (!phoneVerificationToken) {
+      Alert.alert('Perhatian', 'Silakan verifikasi nomor HP Anda dengan kode OTP terlebih dahulu.');
       return;
     }
 
@@ -50,7 +126,8 @@ export const RegisterScreen = ({ navigation }: any) => {
         name: name.trim(),
         email: email.trim(),
         password,
-        phone: phone.trim() || undefined,
+        phone: phone.trim(),
+        phoneVerificationToken,
         address: address.trim() || undefined,
       });
 
@@ -159,22 +236,82 @@ export const RegisterScreen = ({ navigation }: any) => {
               </View>
             </View>
 
-            {/* Phone */}
+            {/* Phone & OTP */}
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Nomor WhatsApp / HP</Text>
-              <View style={styles.inputRow}>
-                <Phone size={18} color="#94A3B8" />
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="081234567890"
-                  placeholderTextColor="#94A3B8"
-                  value={phone}
-                  onChangeText={setPhone}
-                  keyboardType="phone-pad"
-                  returnKeyType="next"
-                />
+              <Text style={styles.fieldLabel}>Nomor WhatsApp / HP (Wajib Verifikasi) *</Text>
+              <View style={styles.phoneRow}>
+                <View style={[styles.inputRow, { flex: 1 }]}>
+                  <Phone size={18} color="#94A3B8" />
+                  <TextInput
+                    style={styles.textInput}
+                    placeholder="081234567890"
+                    placeholderTextColor="#94A3B8"
+                    value={phone}
+                    onChangeText={setPhone}
+                    keyboardType="phone-pad"
+                    returnKeyType="next"
+                  />
+                </View>
+                <TouchableOpacity
+                  style={[
+                    styles.otpBtn,
+                    (sendingOtp || resendCooldown > 0 || Boolean(phoneVerificationToken)) && { opacity: 0.65 },
+                    Boolean(phoneVerificationToken) && styles.otpBtnVerified,
+                  ]}
+                  onPress={handleSendOtp}
+                  disabled={sendingOtp || resendCooldown > 0 || Boolean(phoneVerificationToken)}
+                >
+                  {sendingOtp ? (
+                    <ActivityIndicator size="small" color="#2563EB" />
+                  ) : phoneVerificationToken ? (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <CheckCircle2 size={14} color="#059669" />
+                      <Text style={[styles.otpBtnText, { color: '#059669' }]}>Verified</Text>
+                    </View>
+                  ) : (
+                    <Text style={styles.otpBtnText}>
+                      {resendCooldown > 0 ? `${resendCooldown}s` : otpSent ? 'Kirim Ulang' : 'Kirim OTP'}
+                    </Text>
+                  )}
+                </TouchableOpacity>
               </View>
-              <Text style={styles.fieldHint}>Digunakan untuk notifikasi WhatsApp status pesanan</Text>
+
+              {otpSent && !phoneVerificationToken && (
+                <View style={styles.otpBox}>
+                  <Text style={styles.otpBoxTitle}>Masukkan 6 digit kode OTP dari WhatsApp:</Text>
+                  <View style={styles.phoneRow}>
+                    <TextInput
+                      style={[styles.inputRow, styles.otpInput]}
+                      placeholder="6 digit OTP"
+                      placeholderTextColor="#94A3B8"
+                      value={otpCode}
+                      onChangeText={(text) => setOtpCode(text.replace(/\D/g, '').slice(0, 6))}
+                      keyboardType="number-pad"
+                      maxLength={6}
+                    />
+                    <TouchableOpacity
+                      style={[styles.verifyBtn, (verifyingOtp || otpCode.length !== 6) && { opacity: 0.6 }]}
+                      onPress={handleVerifyOtp}
+                      disabled={verifyingOtp || otpCode.length !== 6}
+                    >
+                      {verifyingOtp ? (
+                        <ActivityIndicator size="small" color="#FFFFFF" />
+                      ) : (
+                        <Text style={styles.verifyBtnText}>Verifikasi</Text>
+                      )}
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              )}
+
+              {phoneVerificationToken && (
+                <View style={styles.verifiedBadge}>
+                  <ShieldCheck size={14} color="#059669" />
+                  <Text style={styles.verifiedBadgeText}>Nomor HP terverifikasi (1 nomor untuk 1 akun)</Text>
+                </View>
+              )}
+
+              <Text style={styles.fieldHint}>Digunakan untuk login, verifikasi akun, dan notifikasi WhatsApp</Text>
             </View>
 
             {/* Address */}
@@ -263,6 +400,31 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14, height: 48,
   },
   textInput: { flex: 1, fontSize: 13, color: '#0F172A' },
+  phoneRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  otpBtn: {
+    height: 48, paddingHorizontal: 12, borderRadius: 14,
+    borderWidth: 1, borderColor: '#BFDBFE', backgroundColor: '#EFF6FF',
+    justifyContent: 'center', alignItems: 'center',
+  },
+  otpBtnVerified: { borderColor: '#A7F3D0', backgroundColor: '#ECFDF5' },
+  otpBtnText: { fontSize: 12, fontWeight: '700', color: '#2563EB' },
+  otpBox: {
+    backgroundColor: '#EFF6FF', borderRadius: 14, borderWidth: 1, borderColor: '#BFDBFE',
+    padding: 10, gap: 8, marginTop: 4,
+  },
+  otpBoxTitle: { fontSize: 11, fontWeight: '600', color: '#1E40AF' },
+  otpInput: { flex: 1, fontSize: 13, color: '#0F172A', backgroundColor: '#FFFFFF' },
+  verifyBtn: {
+    height: 48, paddingHorizontal: 14, borderRadius: 14,
+    backgroundColor: '#2563EB', justifyContent: 'center', alignItems: 'center',
+  },
+  verifyBtnText: { fontSize: 12, fontWeight: '700', color: '#FFFFFF' },
+  verifiedBadge: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: '#ECFDF5', borderWidth: 1, borderColor: '#A7F3D0',
+    borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginTop: 4,
+  },
+  verifiedBadgeText: { fontSize: 11, fontWeight: '600', color: '#065F46' },
   submitBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     backgroundColor: '#2563EB', paddingVertical: 15, borderRadius: 16, marginTop: 6,

@@ -8,8 +8,8 @@ interface AuthContextType {
   token: string | null;
   isLoading: boolean;
   serverUrl: string;
-  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  register: (payload: { name: string; email: string; password: string; phone?: string; address?: string }) => Promise<{ success: boolean; error?: string }>;
+  login: (identifier: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  register: (payload: { name: string; email: string; password: string; phone: string; phoneVerificationToken: string; address?: string }) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   updateProfile: (data: { name?: string; phone?: string; address?: string }) => Promise<{ success: boolean; error?: string }>;
   refreshProfile: () => Promise<void>;
@@ -60,9 +60,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const login = async (email: string, password: string) => {
+  const login = async (identifier: string, password: string) => {
     try {
-      const res = await api.login(email, password);
+      const res = await api.login(identifier, password);
       if (res.success && res.data) {
         const { user: userData, token: userToken } = res.data;
         setUser(userData);
@@ -77,7 +77,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const register = async (payload: { name: string; email: string; password: string; phone?: string; address?: string }) => {
+  const register = async (payload: { name: string; email: string; password: string; phone: string; phoneVerificationToken: string; address?: string }) => {
     try {
       const res = await api.register(payload);
       if (res.success && res.data) {
