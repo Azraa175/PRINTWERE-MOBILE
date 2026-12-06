@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   View,
   Text,
@@ -42,17 +43,14 @@ export const HomeScreen = ({ navigation }: any) => {
   const [serverBase, setServerBase] = useState('');
   const [trackQuery, setTrackQuery] = useState('');
 
-  const ACTIVE_STATUSES = [
-    'MENUNGGU_PEMBAYARAN',
-    'MENUNGGU_VERIFIKASI',
-    'ANTRIAN_PRODUKSI',
-    'SEDANG_DICETAK',
-    'FINISHING',
-    'SIAP_DIAMBIL',
-    'DIKIRIM',
-  ];
+  const TERMINAL_STATUSES = new Set([
+    'SELESAI',
+    'DIBATALKAN',
+    'COMPLETED',
+    'CANCELLED',
+  ]);
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const base = await getBaseUrl();
       setServerBase(base);
@@ -66,11 +64,14 @@ export const HomeScreen = ({ navigation }: any) => {
         setProducts(productsRes.data.slice(0, 6));
       }
 
-      if (ordersRes.success && Array.isArray(ordersRes.data)) {
-        const active = (ordersRes.data as Order[]).filter(o =>
-          ACTIVE_STATUSES.includes(o.status)
-        );
+      if (user && ordersRes.success && Array.isArray(ordersRes.data)) {
+        const active = (ordersRes.data as Order[]).filter((o) => {
+          const status = String(o.status || '').toUpperCase().trim();
+          return Boolean(status) && !TERMINAL_STATUSES.has(status);
+        });
         setActiveOrders(active);
+      } else {
+        setActiveOrders([]);
       }
     } catch (e) {
       console.log('Error loading home data:', e);
@@ -78,11 +79,17 @@ export const HomeScreen = ({ navigation }: any) => {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, [user]);
 
   useEffect(() => {
     loadData();
-  }, [user]);
+  }, [loadData]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [loadData])
+  );
 
   const formatRupiah = (val: number) =>
     'Rp ' + Math.round(val).toLocaleString('id-ID');
