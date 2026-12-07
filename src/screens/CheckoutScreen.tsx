@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -19,11 +19,15 @@ import {
   CheckCircle2, 
   ShieldCheck, 
   Store,
-  QrCode
+  QrCode,
+  Plus,
+  ExternalLink
 } from 'lucide-react-native';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
+import { AddressBookModal } from '../components/AddressBookModal';
+import { UserAddress } from '../types';
 
 export const CheckoutScreen = ({ navigation }: any) => {
   const insets = useSafeAreaInsets();
@@ -33,10 +37,42 @@ export const CheckoutScreen = ({ navigation }: any) => {
   const [recipientName, setRecipientName] = useState(user?.name || '');
   const [recipientPhone, setRecipientPhone] = useState(user?.phone || '');
   const [shippingAddress, setShippingAddress] = useState(user?.bio || '');
+  const [addresses, setAddresses] = useState<UserAddress[]>([]);
+  const [selectedAddress, setSelectedAddress] = useState<UserAddress | null>(null);
+  const [addressModalVisible, setAddressModalVisible] = useState(false);
 
   const [deliveryType, setDeliveryType] = useState<'PICKUP' | 'COURIER'>('PICKUP');
   const [paymentMethod, setPaymentMethod] = useState<'TRANSFER' | 'QRIS' | 'COD'>('TRANSFER');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const applySavedAddress = useCallback((addr: UserAddress) => {
+    setSelectedAddress(addr);
+    setRecipientName(addr.recipientName);
+    setRecipientPhone(addr.recipientPhone);
+    setShippingAddress(
+      addr.detailNote ? `${addr.fullAddress}\n(${addr.detailNote})` : addr.fullAddress
+    );
+  }, []);
+
+  const fetchAddresses = useCallback(async () => {
+    if (!user) return;
+    try {
+      const res = await api.getAddresses();
+      if (res.success && Array.isArray(res.data)) {
+        setAddresses(res.data);
+        if (res.data.length > 0 && !selectedAddress) {
+          const def = res.data.find((a: UserAddress) => a.isDefault) || res.data[0];
+          applySavedAddress(def);
+        }
+      }
+    } catch {
+      // Ignore transient address fetch errors
+    }
+  }, [user, applySavedAddress, selectedAddress]);
+
+  useEffect(() => {
+    fetchAddresses();
+  }, [fetchAddresses]);
 
   const shippingCost = deliveryType === 'COURIER' ? 15000 : 0;
   const grandTotal = totalAmount + shippingCost;
@@ -86,12 +122,16 @@ export const CheckoutScreen = ({ navigation }: any) => {
         });
       }
 
+      const fullShippingText = selectedAddress?.mapsUrl
+        ? `${recipientName.trim()} (${recipientPhone.trim()})\n${shippingAddress.trim()}\nMaps: ${selectedAddress.mapsUrl}`
+        : `${recipientName.trim()} (${recipientPhone.trim()})\n${shippingAddress.trim()}`;
+
       const res = await api.createOrder({
         items: orderItems,
         totalAmount: grandTotal,
         paymentMethod,
         phone: recipientPhone.trim(),
-        shippingAddress: shippingAddress.trim(),
+        shippingAddress: fullShippingText,
         shippingMethod: deliveryType === 'PICKUP' ? 'Ambil di Toko' : 'Kurir Standar (JNE/J&T)',
         shippingCost,
       });
@@ -165,10 +205,55 @@ export const CheckoutScreen = ({ navigation }: any) => {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Recipient Card */}
         <View style={styles.sectionCard}>
-          <View style={styles.sectionHeader}>
-            <MapPin size={18} color="#2563EB" />
-            <Text style={styles.sectionTitle}>Info Penerima</Text>
+          <View style={[styles.sectionHeader, { justifyContent: 'space-between' }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <MapPin size={18} color="#2563EB" />
+              <Text style={styles.sectionTitle}>Info Penerima &amp; Alamat</Text>
+            </View>
+            <TouchableOpacity
+              style={styles.chooseAddrBtn}
+              onPress={() => setAddressModalVisible(true)}
+            >
+              <Plus size={13} color="#2563EB" />
+              <Text style={styles.chooseAddrBtnText}>
+                {addresses.length > 0 ? 'Pilih / Tambah' : 'Tambah Alamat'}
+              </Text>
+            </TouchableOpacity>
           </View>
+
+          {addresses.length > 0 && (
+            <View style={{ gap: 8 }}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                {addresses.map((addr) => {
+                  const active = selectedAddress?.id === addr.id;
+                  return (
+                    <TouchableOpacity
+                      key={addr.id}
+                      style={[styles.addrPill, active && styles.addrPillActive]}
+                      onPress={() => applySavedAddress(addr)}
+                    >
+                      <MapPin size={12} color={active ? '#FFFFFF' : '#475569'} />
+                      <Text style={[styles.addrPillText, active && { color: '#FFFFFF' }]}>
+                        {addr.label}{addr.isDefault ? ' (Utama)' : ''}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+
+              {selectedAddress?.mapsUrl && (
+                <TouchableOpacity
+                  style={styles.mapsConnectedBanner}
+                  onPress={() => Linking.openURL(selectedAddress.mapsUrl!)}
+                >
+                  <Text style={styles.mapsConnectedText} numberOfLines={1}>
+                    📍 Koordinat terhubung{selectedAddress.placeName ? `: ${selectedAddress.placeName}` : ''}
+                  </Text>
+                  <ExternalLink size={13} color="#2563EB" />
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
 
           <View style={styles.fieldGroup}>
             <Text style={styles.fieldLabel}>Nama</Text>
@@ -343,6 +428,16 @@ export const CheckoutScreen = ({ navigation }: any) => {
           )}
         </TouchableOpacity>
       </View>
+      <AddressBookModal
+        visible={addressModalVisible}
+        onClose={() => setAddressModalVisible(false)}
+        addresses={addresses}
+        selectedAddressId={selectedAddress?.id}
+        defaultRecipientName={user?.name || ''}
+        defaultRecipientPhone={user?.phone || ''}
+        onSelect={applySavedAddress}
+        onRefresh={fetchAddresses}
+      />
     </View>
   );
 };
@@ -393,6 +488,44 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 14,
   },
+  chooseAddrBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#BFDBFE',
+  },
+  chooseAddrBtnText: { fontSize: 11, fontWeight: '700', color: '#2563EB' },
+  addrPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  addrPillActive: { backgroundColor: '#2563EB', borderColor: '#2563EB' },
+  addrPillText: { fontSize: 11, fontWeight: '700', color: '#334155' },
+  mapsConnectedBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#ECFDF5',
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    gap: 8,
+  },
+  mapsConnectedText: { fontSize: 11, fontWeight: '600', color: '#065F46', flex: 1 },
   sectionTitle: {
     fontSize: 14,
     fontWeight: '700',

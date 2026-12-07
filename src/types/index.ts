@@ -8,6 +8,29 @@ export interface User {
   avatar?: string | null;
 }
 
+export interface UserAddress {
+  id: string;
+  label: string;
+  recipientName: string;
+  recipientPhone: string;
+  placeName?: string | null;
+  fullAddress: string;
+  detailNote?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  mapsUrl?: string | null;
+  isDefault: boolean;
+}
+
+export interface PlaceSuggestion {
+  id: string;
+  placeName: string;
+  fullAddress: string;
+  latitude: number;
+  longitude: number;
+  mapsUrl: string;
+}
+
 export interface Product {
   id: string;
   name: string;

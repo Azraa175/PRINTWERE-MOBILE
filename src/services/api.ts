@@ -161,6 +161,45 @@ export const api = {
     });
   },
 
+  // Addresses & Maps Place Search
+  getAddresses: async () => {
+    return request('/api/addresses');
+  },
+
+  createAddress: async (payload: {
+    label: string;
+    recipientName: string;
+    recipientPhone: string;
+    placeName?: string | null;
+    fullAddress: string;
+    detailNote?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    isDefault?: boolean;
+  }) => {
+    return request('/api/addresses', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  updateAddress: async (id: string, payload: Record<string, any>) => {
+    return request(`/api/addresses/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteAddress: async (id: string) => {
+    return request(`/api/addresses/${id}`, {
+      method: 'DELETE',
+    });
+  },
+
+  searchPlaces: async (query: string) => {
+    return request(`/api/places/search?q=${encodeURIComponent(query)}`);
+  },
+
   // File upload (multipart)
   uploadFile: async (fileUri: string, fileName: string, mimeType: string = 'image/jpeg') => {
     const formData = new FormData();
