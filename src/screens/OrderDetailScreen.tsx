@@ -31,6 +31,48 @@ import { api, getBaseUrl } from '../services/api';
 import { Order, ORDER_STATUS_LABELS } from '../types';
 import { OrderStatusStepper } from '../components/OrderStatusStepper';
 
+const OPTION_LABELS: Record<string, string> = {
+  size: 'Ukuran',
+  material: 'Bahan',
+  finishing: 'Finishing',
+  notes: 'Catatan',
+};
+
+function formatCleanOptions(options: any): { label: string; value: string }[] {
+  if (!options || typeof options !== 'object') return [];
+  const hiddenKeys = new Set(['fileurl', 'files', 'filename', 'width', 'height', 'area', 'file']);
+  const result: { label: string; value: string }[] = [];
+  for (const [k, v] of Object.entries(options)) {
+    if (hiddenKeys.has(k.toLowerCase())) continue;
+    if (v === null || v === undefined || typeof v === 'object') continue;
+    const str = String(v).trim();
+    if (!str) continue;
+    result.push({ label: OPTION_LABELS[k] || k, value: str });
+  }
+  return result;
+}
+
+function parseShippingAddress(raw?: string | null): { addressText: string; mapsUrl: string | null } {
+  if (!raw) return { addressText: '-', mapsUrl: null };
+  const match = raw.match(/Maps:\s*(https?:\/\/\S+)/i);
+  const mapsUrl = match ? match[1] : null;
+  const addressText = raw.replace(/\s*Maps:\s*https?:\/\/\S+/gi, '').trim() || '-';
+  return { addressText, mapsUrl };
+}
+
+function formatLogNote(note?: string | null): string {
+  if (!note) return 'Pembaruan status pesanan';
+  return note
+    .replace(/\s*\((?:POLLING|WEBHOOK|TX|ID):\s*[^)]+\)/gi, '')
+    .replace(/\bANTRIAN_CETAK\b/g, 'Antrean Cetak')
+    .replace(/\bMENUNGGU_PEMBAYARAN\b/g, 'Menunggu Pembayaran')
+    .replace(/\bMENUNGGU_VERIFIKASI\b/g, 'Menunggu Verifikasi')
+    .replace(/\bSEDANG_DICETAK\b/g, 'Sedang Dicetak')
+    .replace(/\bSIAP_DIAMBIL\b/g, 'Siap Diambil')
+    .replace(/\bPEMBAYARAN_DITOLAK\b/g, 'Pembayaran Ditolak')
+    .trim();
+}
+
 export const OrderDetailScreen = ({ route, navigation }: any) => {
   const insets = useSafeAreaInsets();
   const { orderId } = route.params;
@@ -339,11 +381,21 @@ export const OrderDetailScreen = ({ route, navigation }: any) => {
                       </Text>
                     )}
 
-                    {item.options && Object.keys(item.options).length > 0 && (
-                      <Text style={styles.optionsText}>
-                        {Object.entries(item.options).map(([k, v]) => `${k}: ${v}`).join('  |  ')}
-                      </Text>
-                    )}
+                    {(() => {
+                      const cleanOpts = formatCleanOptions(item.options);
+                      if (cleanOpts.length === 0) return null;
+                      return (
+                        <View style={styles.optionsWrap}>
+                          {cleanOpts.map((opt) => (
+                            <View key={opt.label} style={styles.optionPill}>
+                              <Text style={styles.optionPillText}>
+                                {opt.label}: {opt.value}
+                              </Text>
+                            </View>
+                          ))}
+                        </View>
+                      );
+                    })()}
 
                     {item.notes && (
                       <Text style={styles.itemNoteText}>📝 {item.notes}</Text>
@@ -366,29 +418,52 @@ export const OrderDetailScreen = ({ route, navigation }: any) => {
         </View>
 
         {/* Shipping Info */}
-        <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>Pengiriman</Text>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Metode Kirim</Text>
-            <Text style={styles.infoValue}>{order.shippingMethod || 'Ambil Sendiri'}</Text>
-          </View>
-          {order.deliveryType && (
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Jenis Pengiriman</Text>
-              <Text style={styles.infoValue}>{order.deliveryType}</Text>
+        {(() => {
+          const { addressText, mapsUrl } = parseShippingAddress(order.shippingAddress);
+          const deliveryLabel =
+            order.deliveryType === 'PICKUP'
+              ? 'Ambil di Toko'
+              : order.deliveryType === 'COURIER'
+              ? 'Kurir Ekspedisi'
+              : order.deliveryType;
+          return (
+            <View style={styles.sectionCard}>
+              <Text style={styles.sectionTitle}>Pengiriman</Text>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Metode Kirim</Text>
+                <Text style={styles.infoValue}>{order.shippingMethod || 'Ambil Sendiri'}</Text>
+              </View>
+              {deliveryLabel && (
+                <View style={styles.infoRow}>
+                  <Text style={styles.infoLabel}>Jenis Pengiriman</Text>
+                  <Text style={styles.infoValue}>{deliveryLabel}</Text>
+                </View>
+              )}
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Alamat</Text>
+                <View style={{ flex: 1, alignItems: 'flex-end', gap: 6 }}>
+                  <Text style={[styles.infoValue, { flex: 0, textAlign: 'right' }]}>
+                    {addressText}
+                  </Text>
+                  {mapsUrl && (
+                    <TouchableOpacity
+                      style={styles.mapsBadgeBtn}
+                      onPress={() => Linking.openURL(mapsUrl)}
+                    >
+                      <MapPin size={12} color="#2563EB" />
+                      <Text style={styles.mapsBadgeText}>Buka di Google Maps</Text>
+                      <ExternalLink size={11} color="#2563EB" />
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </View>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Ongkos Kirim</Text>
+                <Text style={styles.infoValue}>{formatRupiah(order.shippingCost || 0)}</Text>
+              </View>
             </View>
-          )}
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Alamat</Text>
-            <Text style={[styles.infoValue, { flex: 1, textAlign: 'right' }]}>
-              {order.shippingAddress || '-'}
-            </Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Ongkos Kirim</Text>
-            <Text style={styles.infoValue}>{formatRupiah(order.shippingCost || 0)}</Text>
-          </View>
-        </View>
+          );
+        })()}
 
         {/* Payment Summary */}
         <View style={styles.sectionCard}>
@@ -444,28 +519,40 @@ export const OrderDetailScreen = ({ route, navigation }: any) => {
         )}
 
         {/* Status History Logs */}
-        {order.statusLogs && order.statusLogs.length > 0 && (
-          <View style={styles.sectionCard}>
-            <Text style={styles.sectionTitle}>Riwayat Alur</Text>
-            <View style={styles.logsList}>
-              {order.statusLogs.map((log, idx) => (
-                <View key={idx} style={styles.logRow}>
-                  <View style={styles.logBulletWrap}>
-                    <View style={styles.logBullet} />
-                    {idx < order.statusLogs!.length - 1 && <View style={styles.logLine} />}
-                  </View>
-                  <View style={styles.logContent}>
-                    <Text style={styles.logNote}>{log.note || 'Pembaruan status'}</Text>
-                    <Text style={styles.logDate}>
-                      {formatDateShort(log.createdAt)}
-                      {log.changedBy ? ` · oleh ${log.changedBy.name}` : ''}
-                    </Text>
-                  </View>
-                </View>
-              ))}
+        {(() => {
+          const visibleLogs = (order.statusLogs || []).filter(
+            (log) => !log.note?.startsWith('MIDTRANS_TX:')
+          );
+          if (visibleLogs.length === 0) return null;
+          return (
+            <View style={styles.sectionCard}>
+              <Text style={styles.sectionTitle}>Riwayat Alur</Text>
+              <View style={styles.logsList}>
+                {visibleLogs.map((log, idx) => {
+                  const statusLabel = log.toStatus ? ORDER_STATUS_LABELS[log.toStatus]?.label : null;
+                  return (
+                    <View key={idx} style={styles.logRow}>
+                      <View style={styles.logBulletWrap}>
+                        <View style={styles.logBullet} />
+                        {idx < visibleLogs.length - 1 && <View style={styles.logLine} />}
+                      </View>
+                      <View style={styles.logContent}>
+                        {statusLabel && (
+                          <Text style={styles.logStatusTitle}>{statusLabel}</Text>
+                        )}
+                        <Text style={styles.logNote}>{formatLogNote(log.note)}</Text>
+                        <Text style={styles.logDate}>
+                          {formatDateShort(log.createdAt)}
+                          {log.changedBy ? ` · oleh ${log.changedBy.name}` : ''}
+                        </Text>
+                      </View>
+                    </View>
+                  );
+                })}
+              </View>
             </View>
-          </View>
-        )}
+          );
+        })()}
       </ScrollView>
     </View>
   );
@@ -584,6 +671,27 @@ const styles = StyleSheet.create({
   itemTotal: { fontSize: 12, fontWeight: '700', color: '#2563EB', marginTop: 1 },
   dimText: { fontSize: 11, color: '#7C3AED', fontWeight: '600', marginTop: 3 },
   optionsText: { fontSize: 10, color: '#475569', marginTop: 3, lineHeight: 15 },
+  optionsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
+  optionPill: {
+    backgroundColor: '#F1F5F9',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  optionPillText: { fontSize: 11, color: '#334155', fontWeight: '500' },
+  mapsBadgeBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#BFDBFE',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+  },
+  mapsBadgeText: { fontSize: 11, fontWeight: '700', color: '#2563EB' },
+  logStatusTitle: { fontSize: 12, fontWeight: '700', color: '#0F172A', marginBottom: 2 },
   itemNoteText: { fontSize: 11, color: '#78350F', marginTop: 3, fontStyle: 'italic' },
   fileLinkBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,

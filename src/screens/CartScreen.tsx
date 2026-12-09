@@ -128,13 +128,26 @@ export const CartScreen = ({ navigation }: any) => {
                   </View>
 
                   {/* Options & Notes */}
-                  {item.options && Object.keys(item.options).length > 0 && (
-                    <View style={styles.optionBox}>
-                      <Text style={styles.optionBoxText}>
-                        {Object.entries(item.options).map(([k, v]) => `${k}: ${v}`).join('  |  ')}
-                      </Text>
-                    </View>
-                  )}
+                  {(() => {
+                    if (!item.options || typeof item.options !== 'object') return null;
+                    const hidden = new Set(['fileurl', 'files', 'filename', 'width', 'height', 'area', 'file']);
+                    const labelMap: Record<string, string> = {
+                      size: 'Ukuran',
+                      material: 'Bahan',
+                      finishing: 'Finishing',
+                      notes: 'Catatan',
+                    };
+                    const entries = Object.entries(item.options)
+                      .filter(([k, v]) => !hidden.has(k.toLowerCase()) && v !== null && v !== undefined && typeof v !== 'object' && String(v).trim() !== '');
+                    if (entries.length === 0) return null;
+                    return (
+                      <View style={styles.optionBox}>
+                        <Text style={styles.optionBoxText}>
+                          {entries.map(([k, v]) => `${labelMap[k] || k}: ${v}`).join('  ·  ')}
+                        </Text>
+                      </View>
+                    );
+                  })()}
 
                   {item.fileUri && (
                     <View style={styles.fileTag}>
