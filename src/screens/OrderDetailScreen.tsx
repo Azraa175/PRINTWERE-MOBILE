@@ -212,7 +212,7 @@ export const OrderDetailScreen = ({ route, navigation }: any) => {
             <View style={styles.invoiceCtaIcon}>
               <FileText size={20} color="#FFFFFF" />
             </View>
-            <View>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.invoiceCtaTitle}>Lihat Invoice Digital</Text>
               <Text style={styles.invoiceCtaSub}>Unduh & simpan faktur resmi PDF</Text>
             </View>
@@ -425,10 +425,10 @@ export const OrderDetailScreen = ({ route, navigation }: any) => {
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Riwayat Pembayaran</Text>
             {order.payments.map((p, idx) => (
-              <View key={idx} style={[styles.infoRow, { paddingVertical: 6 }]}>
-                <View>
-                  <Text style={styles.infoValue}>{formatRupiah(p.amount)}</Text>
-                  <Text style={styles.infoLabel}>{formatDateShort(p.createdAt)} · {p.method}</Text>
+              <View key={idx} style={[styles.infoRow, { paddingVertical: 6, alignItems: 'center' }]}>
+                <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
+                  <Text style={[styles.infoValue, { textAlign: 'left' }]}>{formatRupiah(p.amount)}</Text>
+                  <Text style={[styles.infoLabel, { minWidth: 0 }]}>{formatDateShort(p.createdAt)} · {p.method}</Text>
                 </View>
                 <View style={[styles.payStatusBadge, {
                   backgroundColor: p.status === 'VERIFIED' ? '#DCFCE7' : '#FEF3C7',
@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
     width: 38, height: 38, borderRadius: 12,
     backgroundColor: '#EFF6FF', justifyContent: 'center', alignItems: 'center',
   },
-  scrollContent: { padding: 16, paddingBottom: 50, gap: 14 },
+  scrollContent: { padding: 16, paddingBottom: 60, gap: 14 },
   headerCard: {
     backgroundColor: '#FFFFFF', borderRadius: 20, padding: 16,
     borderWidth: 1, borderColor: '#E2E8F0', overflow: 'hidden',
@@ -523,7 +523,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EFF6FF', borderRadius: 18, padding: 14,
     borderWidth: 1, borderColor: '#BFDBFE',
   },
-  invoiceCtaLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
+  invoiceCtaLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 0, marginRight: 8 },
   invoiceCtaIcon: {
     width: 42, height: 42, borderRadius: 12,
     backgroundColor: '#2563EB', justifyContent: 'center', alignItems: 'center',
@@ -533,9 +533,9 @@ const styles = StyleSheet.create({
   paymentAlertBox: {
     backgroundColor: '#FEF3C7', borderRadius: 18, padding: 14,
     borderWidth: 1, borderColor: '#FDE68A',
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10,
   },
-  paymentAlertContent: { flex: 1, marginRight: 10 },
+  paymentAlertContent: { flex: 1, minWidth: 160 },
   paymentAlertTitle: { fontSize: 13, fontWeight: '700', color: '#92400E' },
   paymentAlertDesc: { fontSize: 11, color: '#B45309', marginTop: 2, lineHeight: 16 },
   uploadProofBtn: {
@@ -596,7 +596,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'flex-start', paddingVertical: 5,
   },
-  infoLabel: { fontSize: 12, color: '#64748B', flex: 1 },
+  infoLabel: { fontSize: 12, color: '#64748B', minWidth: 96, marginRight: 12 },
   infoValue: { fontSize: 12, fontWeight: '600', color: '#0F172A', flex: 1, textAlign: 'right' },
   totalRow: {
     marginTop: 8, paddingTop: 10,

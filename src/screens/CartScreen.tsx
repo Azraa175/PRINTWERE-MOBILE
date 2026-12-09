@@ -56,7 +56,7 @@ export const CartScreen = ({ navigation }: any) => {
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <ArrowLeft size={20} color="#0F172A" />
         </TouchableOpacity>
-        <Text style={styles.topNavTitle}>Keranjang Belanja</Text>
+        <Text style={styles.topNavTitle} numberOfLines={1}>Keranjang Belanja</Text>
         {items.length > 0 ? (
           <TouchableOpacity onPress={() => clearCart()}>
             <Text style={styles.clearCartText}>Kosongkan</Text>
@@ -84,7 +84,10 @@ export const CartScreen = ({ navigation }: any) => {
         </View>
       ) : (
         <>
-          <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 + insets.bottom }]}
+            showsVerticalScrollIndicator={false}
+          >
             {items.map((item, index) => {
               const isM2 = item.product?.priceType === 'M2' && item.width && item.height;
               const unitPrice = isM2 
@@ -175,7 +178,7 @@ export const CartScreen = ({ navigation }: any) => {
           <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 14) }]}>
             <View style={styles.bottomPriceCol}>
               <Text style={styles.bottomLabel}>Total Belanja</Text>
-              <Text style={styles.bottomValue}>{formatRupiah(totalAmount)}</Text>
+              <Text style={styles.bottomValue} numberOfLines={1} adjustsFontSizeToFit>{formatRupiah(totalAmount)}</Text>
             </View>
 
             <TouchableOpacity style={styles.checkoutBtn} onPress={handleCheckout}>
@@ -213,6 +216,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   topNavTitle: {
+    flex: 1,
+    textAlign: 'center',
+    marginHorizontal: 8,
     fontSize: 16,
     fontWeight: '800',
     color: '#0F172A',
@@ -339,6 +345,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: '#059669',
     fontWeight: '600',
+    flexShrink: 1,
   },
   notesText: {
     fontSize: 11,
@@ -348,14 +355,19 @@ const styles = StyleSheet.create({
   },
   itemFooter: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
   },
   itemSubtotalText: {
+    flex: 1,
+    minWidth: 0,
+    marginRight: 8,
     fontSize: 12,
     color: '#64748B',
   },
@@ -399,6 +411,8 @@ const styles = StyleSheet.create({
   },
   bottomPriceCol: {
     flex: 1,
+    minWidth: 0,
+    marginRight: 10,
   },
   bottomLabel: {
     fontSize: 11,

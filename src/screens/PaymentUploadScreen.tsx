@@ -209,7 +209,7 @@ export const PaymentUploadScreen = ({ route, navigation }: any) => {
         {/* Bill Summary Banner */}
         <View style={styles.billCard}>
           <Text style={styles.billLabel}>Total Tagihan</Text>
-          <Text style={styles.billAmount}>{formatRupiah(order.totalAmount)}</Text>
+          <Text style={styles.billAmount} numberOfLines={1} adjustsFontSizeToFit>{formatRupiah(order.totalAmount)}</Text>
           <View style={styles.billOrderRow}>
             <Text style={styles.billOrderNo}>
               {order.orderNo || `#${order.id.slice(0, 8)}`}
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFC', padding: 14, borderRadius: 16,
     borderWidth: 1, borderColor: '#E2E8F0', overflow: 'hidden',
   },
-  bankInfo: { flex: 1 },
+  bankInfo: { flex: 1, minWidth: 0, marginRight: 8 },
   bankNameBadge: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, marginBottom: 4 },
   bankName: { fontSize: 11, fontWeight: '800' },
   bankNo: { fontSize: 16, fontWeight: '800', color: '#0F172A', letterSpacing: 0.5, marginBottom: 2 },
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
     borderRadius: 16, overflow: 'hidden',
     borderWidth: 1, borderColor: '#E2E8F0',
   },
-  previewImg: { width: '100%', height: 200, backgroundColor: '#F1F5F9' },
+  previewImg: { width: '100%', aspectRatio: 16 / 10, backgroundColor: '#F1F5F9' },
   imageSizeBadge: {
     position: 'absolute', top: 8, right: 8,
     backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 8,

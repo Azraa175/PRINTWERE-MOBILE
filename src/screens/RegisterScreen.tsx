@@ -146,22 +146,22 @@ export const RegisterScreen = ({ navigation }: any) => {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <View style={[styles.container, { paddingTop: insets.top }]}>
-        {/* Top Nav */}
-        <View style={styles.topNav}>
-          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-            <ArrowLeft size={20} color="#0F172A" />
-          </TouchableOpacity>
-          <Text style={styles.topNavTitle}>Daftar Akun Baru</Text>
-          <View style={{ width: 40 }} />
-        </View>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
+      {/* Top Nav */}
+      <View style={styles.topNav}>
+        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+          <ArrowLeft size={20} color="#0F172A" />
+        </TouchableOpacity>
+        <Text style={styles.topNavTitle}>Daftar Akun Baru</Text>
+        <View style={{ width: 40 }} />
+      </View>
 
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: 40 + insets.bottom }]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -240,7 +240,7 @@ export const RegisterScreen = ({ navigation }: any) => {
             <View style={styles.fieldGroup}>
               <Text style={styles.fieldLabel}>Nomor WhatsApp / HP (Wajib Verifikasi) *</Text>
               <View style={styles.phoneRow}>
-                <View style={[styles.inputRow, { flex: 1 }]}>
+                <View style={[styles.inputRow, { flex: 1, minWidth: 0 }]}>
                   <Phone size={18} color="#94A3B8" />
                   <TextInput
                     style={styles.textInput}
@@ -356,8 +356,8 @@ export const RegisterScreen = ({ navigation }: any) => {
             </TouchableOpacity>
           </View>
         </ScrollView>
-      </View>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </View>
   );
 };
 
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F1F5F9', justifyContent: 'center', alignItems: 'center',
   },
   topNavTitle: { fontSize: 16, fontWeight: '800', color: '#0F172A' },
-  scrollContent: { padding: 20, paddingBottom: 50 },
+  scrollContent: { padding: 20, paddingBottom: 50, width: '100%', maxWidth: 480, alignSelf: 'center' },
   brandBox: { alignItems: 'center', marginBottom: 20, marginTop: 8 },
   brandLogo: {
     width: 60, height: 60, borderRadius: 18,
@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
     padding: 10, gap: 8, marginTop: 4,
   },
   otpBoxTitle: { fontSize: 11, fontWeight: '600', color: '#1E40AF' },
-  otpInput: { flex: 1, fontSize: 13, color: '#0F172A', backgroundColor: '#FFFFFF' },
+  otpInput: { flex: 1, minWidth: 0, fontSize: 13, color: '#0F172A', backgroundColor: '#FFFFFF' },
   verifyBtn: {
     height: 48, paddingHorizontal: 14, borderRadius: 14,
     backgroundColor: '#2563EB', justifyContent: 'center', alignItems: 'center',
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#ECFDF5', borderWidth: 1, borderColor: '#A7F3D0',
     borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginTop: 4,
   },
-  verifiedBadgeText: { fontSize: 11, fontWeight: '600', color: '#065F46' },
+  verifiedBadgeText: { fontSize: 11, fontWeight: '600', color: '#065F46', flex: 1, flexShrink: 1 },
   submitBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     backgroundColor: '#2563EB', paddingVertical: 15, borderRadius: 16, marginTop: 6,

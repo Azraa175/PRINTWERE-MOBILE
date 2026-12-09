@@ -185,11 +185,13 @@ const styles = StyleSheet.create({
   },
   titleRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
   },
   stepTitle: {
     fontSize: 13,
+    flexShrink: 1,
   },
   stepDesc: {
     fontSize: 11,

@@ -9,6 +9,9 @@ import {
   TextInput,
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, Plus, Minus, Upload, FileText, CheckCircle, Calculator, ShoppingBag } from 'lucide-react-native';
@@ -19,6 +22,7 @@ import { useCart } from '../context/CartContext';
 
 export const ProductDetailScreen = ({ route, navigation }: any) => {
   const insets = useSafeAreaInsets();
+  const { width: screenWidth } = useWindowDimensions();
   const { productId } = route.params;
   const { addToCart } = useCart();
 
@@ -164,19 +168,30 @@ export const ProductDetailScreen = ({ route, navigation }: any) => {
   const finishingList = product.finishing ? product.finishing.split(',').map((f) => f.trim()) : [];
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <KeyboardAvoidingView
+      style={[styles.container, { paddingTop: insets.top }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
       {/* Top Bar */}
       <View style={styles.topNav}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <ArrowLeft size={20} color="#0F172A" />
         </TouchableOpacity>
         <Text style={styles.topNavTitle} numberOfLines={1}>Detail Produk</Text>
-        <View style={{ width: 40 }} />
+        <View style={{ width: 38 }} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 + insets.bottom }]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Product Image */}
-        <Image source={{ uri: getFullImageUrl(product.image) }} style={styles.heroImg} resizeMode="cover" />
+        <Image
+          source={{ uri: getFullImageUrl(product.image) }}
+          style={[styles.heroImg, { height: Math.min(Math.max(screenWidth * 0.62, 200), 360) }]}
+          resizeMode="cover"
+        />
 
         <View style={styles.cardInfo}>
           <Text style={styles.categoryBadge}>{product.category || 'Percetakan'}</Text>
@@ -341,7 +356,7 @@ export const ProductDetailScreen = ({ route, navigation }: any) => {
       <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 14) }]}>
         <View style={styles.bottomPriceCol}>
           <Text style={styles.bottomPriceLabel}>Total Estimasi</Text>
-          <Text style={styles.bottomPriceValue}>{formatRupiah(totalPrice)}</Text>
+          <Text style={styles.bottomPriceValue} numberOfLines={1} adjustsFontSizeToFit>{formatRupiah(totalPrice)}</Text>
         </View>
 
         <TouchableOpacity 
@@ -353,7 +368,7 @@ export const ProductDetailScreen = ({ route, navigation }: any) => {
           <Text style={styles.addToCartBtnText}>Tambah Keranjang</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -391,9 +406,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   topNavTitle: {
+    flex: 1,
+    textAlign: 'center',
     fontSize: 16,
     fontWeight: '700',
     color: '#0F172A',
+    marginHorizontal: 8,
   },
   scrollContent: {
     paddingBottom: 110,
@@ -424,6 +442,7 @@ const styles = StyleSheet.create({
   },
   priceContainer: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
     marginVertical: 10,
@@ -504,8 +523,10 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: '#DBEAFE',
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 6,
   },
   areaCalcText: {
     fontSize: 12,
@@ -675,6 +696,8 @@ const styles = StyleSheet.create({
   },
   bottomPriceCol: {
     flex: 1,
+    minWidth: 0,
+    marginRight: 10,
   },
   bottomPriceLabel: {
     fontSize: 11,

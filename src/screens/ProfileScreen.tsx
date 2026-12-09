@@ -10,6 +10,8 @@ import {
   ActivityIndicator,
   Modal,
   Linking,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { 
@@ -150,8 +152,8 @@ export const ProfileScreen = ({ navigation }: any) => {
           </View>
 
           <View style={styles.userInfo}>
-            <Text style={styles.userName}>{user.name}</Text>
-            <Text style={styles.userEmail}>{user.email}</Text>
+            <Text style={styles.userName} numberOfLines={1}>{user.name}</Text>
+            <Text style={styles.userEmail} numberOfLines={1}>{user.email}</Text>
             <View style={styles.roleBadge}>
               <Text style={styles.roleBadgeText}>Pelanggan Terverifikasi</Text>
             </View>
@@ -241,84 +243,102 @@ export const ProfileScreen = ({ navigation }: any) => {
 
       {/* Edit Profile Modal */}
       <Modal visible={editModalVisible} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Perbarui Profil</Text>
-              <TouchableOpacity onPress={() => setEditModalVisible(false)}>
-                <X size={20} color="#64748B" />
+        <KeyboardAvoidingView
+          style={styles.modalOverlay}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+          <ScrollView
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Perbarui Profil</Text>
+                <TouchableOpacity onPress={() => setEditModalVisible(false)}>
+                  <X size={20} color="#64748B" />
+                </TouchableOpacity>
+              </View>
+
+              <View style={styles.modalField}>
+                <Text style={styles.modalLabel}>Nama Lengkap</Text>
+                <TextInput style={styles.modalInput} value={editName} onChangeText={setEditName} />
+              </View>
+
+              <View style={styles.modalField}>
+                <Text style={styles.modalLabel}>Nomor Telepon / WhatsApp</Text>
+                <TextInput
+                  style={styles.modalInput}
+                  value={editPhone}
+                  onChangeText={setEditPhone}
+                  keyboardType="phone-pad"
+                />
+              </View>
+
+              <View style={styles.modalField}>
+                <Text style={styles.modalLabel}>Alamat Domisili</Text>
+                <TextInput
+                  style={[styles.modalInput, { minHeight: 68, textAlignVertical: 'top' }]}
+                  value={editAddress}
+                  onChangeText={setEditAddress}
+                  multiline
+                />
+              </View>
+
+              <TouchableOpacity
+                style={styles.modalSaveBtn}
+                onPress={handleSaveProfile}
+                disabled={isSavingProfile}
+              >
+                {isSavingProfile ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.modalSaveBtnText}>Simpan Perubahan</Text>
+                )}
               </TouchableOpacity>
             </View>
-
-            <View style={styles.modalField}>
-              <Text style={styles.modalLabel}>Nama Lengkap</Text>
-              <TextInput style={styles.modalInput} value={editName} onChangeText={setEditName} />
-            </View>
-
-            <View style={styles.modalField}>
-              <Text style={styles.modalLabel}>Nomor Telepon / WhatsApp</Text>
-              <TextInput
-                style={styles.modalInput}
-                value={editPhone}
-                onChangeText={setEditPhone}
-                keyboardType="phone-pad"
-              />
-            </View>
-
-            <View style={styles.modalField}>
-              <Text style={styles.modalLabel}>Alamat Domisili</Text>
-              <TextInput
-                style={[styles.modalInput, { height: 60, textAlignVertical: 'top' }]}
-                value={editAddress}
-                onChangeText={setEditAddress}
-                multiline
-              />
-            </View>
-
-            <TouchableOpacity
-              style={styles.modalSaveBtn}
-              onPress={handleSaveProfile}
-              disabled={isSavingProfile}
-            >
-              {isSavingProfile ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : (
-                <Text style={styles.modalSaveBtnText}>Simpan Perubahan</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-        </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Server URL Modal */}
       <Modal visible={serverModalVisible} animationType="fade" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Ubah Alamat Server Backend</Text>
-              <TouchableOpacity onPress={() => setServerModalVisible(false)}>
-                <X size={20} color="#64748B" />
+        <KeyboardAvoidingView
+          style={styles.modalOverlay}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+          <ScrollView
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Ubah Alamat Server Backend</Text>
+                <TouchableOpacity onPress={() => setServerModalVisible(false)}>
+                  <X size={20} color="#64748B" />
+                </TouchableOpacity>
+              </View>
+
+              <Text style={styles.serverInfoText}>
+                Gunakan IP jaringan lokal komputer Anda (contoh: http://192.168.1.10:3000) agar HP bisa menghubungi backend web Next.js.
+              </Text>
+
+              <TextInput
+                style={styles.modalInput}
+                value={newServerUrl}
+                onChangeText={setNewServerUrl}
+                placeholder="http://192.168.18.78:3000"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+
+              <TouchableOpacity style={styles.modalSaveBtn} onPress={handleSaveServerUrl}>
+                <Text style={styles.modalSaveBtnText}>Terapkan Server</Text>
               </TouchableOpacity>
             </View>
-
-            <Text style={styles.serverInfoText}>
-              Gunakan IP jaringan lokal komputer Anda (contoh: http://192.168.1.10:3000) agar HP bisa menghubungi backend web Next.js.
-            </Text>
-
-            <TextInput
-              style={styles.modalInput}
-              value={newServerUrl}
-              onChangeText={setNewServerUrl}
-              placeholder="http://192.168.18.78:3000"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-
-            <TouchableOpacity style={styles.modalSaveBtn} onPress={handleSaveServerUrl}>
-              <Text style={styles.modalSaveBtnText}>Terapkan Server</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
@@ -401,6 +421,7 @@ const styles = StyleSheet.create({
   },
   userInfo: {
     flex: 1,
+    minWidth: 0,
   },
   userName: {
     fontSize: 15,
@@ -456,6 +477,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: '#64748B',
     fontWeight: '600',
+    textAlign: 'center',
   },
   menuSection: {
     backgroundColor: '#FFFFFF',
@@ -533,6 +555,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     padding: 20,
+    width: '100%',
+    maxWidth: 480,
+    alignSelf: 'center',
   },
   modalHeader: {
     flexDirection: 'row',
@@ -560,7 +585,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E2E8F0',
     paddingHorizontal: 12,
-    height: 40,
+    paddingVertical: 10,
+    minHeight: 42,
     fontSize: 13,
     color: '#0F172A',
   },

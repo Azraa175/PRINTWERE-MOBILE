@@ -245,7 +245,7 @@ export const OrdersScreen = ({ navigation }: any) => {
                     ]}
                   >
                     {statusIcon}
-                    <Text style={[styles.statusBadgeText, { color: statusMeta.color }]}>
+                    <Text style={[styles.statusBadgeText, { color: statusMeta.color }]} numberOfLines={1}>
                       {statusMeta.label}
                     </Text>
                   </View>
@@ -289,9 +289,9 @@ export const OrdersScreen = ({ navigation }: any) => {
 
                 {/* Total and Action Button */}
                 <View style={styles.orderCardFooter}>
-                  <View>
+                  <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
                     <Text style={styles.totalLabel}>Total Tagihan</Text>
-                    <Text style={styles.totalValue}>{formatRupiah(order.totalAmount)}</Text>
+                    <Text style={styles.totalValue} numberOfLines={1} adjustsFontSizeToFit>{formatRupiah(order.totalAmount)}</Text>
                   </View>
 
                   <View style={styles.actionButtonsRow}>
@@ -497,6 +497,8 @@ const styles = StyleSheet.create({
   },
   orderNoCol: {
     flex: 1,
+    minWidth: 0,
+    marginRight: 8,
   },
   orderNo: {
     fontSize: 13,
@@ -571,8 +573,10 @@ const styles = StyleSheet.create({
   },
   orderCardFooter: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',

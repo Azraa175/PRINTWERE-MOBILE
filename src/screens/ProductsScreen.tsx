@@ -9,6 +9,7 @@ import {
   TextInput,
   ActivityIndicator,
   FlatList,
+  useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Search, Filter, ShoppingCart } from 'lucide-react-native';
@@ -28,6 +29,9 @@ const CATEGORIES = [
 
 export const ProductsScreen = ({ navigation }: any) => {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const numCols = width >= 900 ? 4 : width >= 600 ? 3 : 2;
+  const cardWidth = Math.floor((width - 32 - 12 * (numCols - 1)) / numCols);
   const { totalItems } = useCart();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -82,7 +86,7 @@ export const ProductsScreen = ({ navigation }: any) => {
     <View style={[styles.container, { paddingTop: insets.top }]}>
       {/* Header Bar */}
       <View style={styles.headerBar}>
-        <Text style={styles.headerTitle}>Katalog Percetakan</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>Katalog Percetakan</Text>
         <TouchableOpacity 
           style={styles.cartButton}
           onPress={() => navigation.navigate('Cart')}
@@ -140,15 +144,16 @@ export const ProductsScreen = ({ navigation }: any) => {
         </View>
       ) : (
         <FlatList
+          key={`grid-${numCols}`}
           data={filteredProducts}
           keyExtractor={(item) => item.id}
-          numColumns={2}
+          numColumns={numCols}
           contentContainerStyle={styles.gridContent}
           columnWrapperStyle={styles.columnWrapper}
           showsVerticalScrollIndicator={false}
           renderItem={({ item }) => (
             <TouchableOpacity
-              style={styles.card}
+              style={[styles.card, { width: cardWidth }]}
               activeOpacity={0.8}
               onPress={() => navigation.navigate('ProductDetail', { productId: item.id })}
             >
@@ -158,7 +163,7 @@ export const ProductsScreen = ({ navigation }: any) => {
                 <Text style={styles.cardTitle} numberOfLines={2}>{item.name}</Text>
                 
                 <View style={styles.priceRow}>
-                  <Text style={styles.cardPrice}>
+                  <Text style={styles.cardPrice} numberOfLines={1} adjustsFontSizeToFit>
                     {formatRupiah(item.price)}
                     {item.priceType === 'M2' ? <Text style={styles.unitText}> /m²</Text> : null}
                   </Text>
@@ -197,6 +202,8 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '800',
     color: '#0F172A',
+    flex: 1,
+    marginRight: 8,
   },
   cartButton: {
     width: 38,
@@ -280,11 +287,10 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   columnWrapper: {
-    justifyContent: 'space-between',
+    gap: 12,
     marginBottom: 12,
   },
   card: {
-    width: '48%',
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
     borderWidth: 1,
@@ -293,7 +299,7 @@ const styles = StyleSheet.create({
   },
   cardImg: {
     width: '100%',
-    height: 130,
+    aspectRatio: 4 / 3,
     backgroundColor: '#F1F5F9',
   },
   cardBody: {

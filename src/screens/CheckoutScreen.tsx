@@ -9,6 +9,8 @@ import {
   Alert,
   ActivityIndicator,
   Linking,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { 
@@ -192,7 +194,10 @@ export const CheckoutScreen = ({ navigation }: any) => {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <KeyboardAvoidingView
+      style={[styles.container, { paddingTop: insets.top }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
       {/* Top Nav */}
       <View style={styles.topNav}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
@@ -202,11 +207,15 @@ export const CheckoutScreen = ({ navigation }: any) => {
         <View style={{ width: 40 }} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 + insets.bottom }]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Recipient Card */}
         <View style={styles.sectionCard}>
-          <View style={[styles.sectionHeader, { justifyContent: 'space-between' }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <View style={[styles.sectionHeader, { justifyContent: 'space-between', flexWrap: 'wrap' }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 150 }}>
               <MapPin size={18} color="#2563EB" />
               <Text style={styles.sectionTitle}>Info Penerima &amp; Alamat</Text>
             </View>
@@ -302,7 +311,7 @@ export const CheckoutScreen = ({ navigation }: any) => {
             >
               <View style={styles.optionLeft}>
                 <Store size={20} color={deliveryType === 'PICKUP' ? '#2563EB' : '#64748B'} />
-                <View>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={[styles.optionName, deliveryType === 'PICKUP' && styles.optionNameActive]}>
                     Ambil di Toko
                   </Text>
@@ -318,7 +327,7 @@ export const CheckoutScreen = ({ navigation }: any) => {
             >
               <View style={styles.optionLeft}>
                 <Truck size={20} color={deliveryType === 'COURIER' ? '#2563EB' : '#64748B'} />
-                <View>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={[styles.optionName, deliveryType === 'COURIER' && styles.optionNameActive]}>
                     Kurir Ekspedisi
                   </Text>
@@ -344,7 +353,7 @@ export const CheckoutScreen = ({ navigation }: any) => {
             >
               <View style={styles.optionLeft}>
                 <CreditCard size={20} color={paymentMethod === 'TRANSFER' ? '#2563EB' : '#64748B'} />
-                <View>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={[styles.optionName, paymentMethod === 'TRANSFER' && styles.optionNameActive]}>
                     Transfer Bank / Virtual Account
                   </Text>
@@ -360,7 +369,7 @@ export const CheckoutScreen = ({ navigation }: any) => {
             >
               <View style={styles.optionLeft}>
                 <QrCode size={20} color={paymentMethod === 'QRIS' ? '#2563EB' : '#64748B'} />
-                <View>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={[styles.optionName, paymentMethod === 'QRIS' && styles.optionNameActive]}>
                     QRIS / E-Wallet
                   </Text>
@@ -376,7 +385,7 @@ export const CheckoutScreen = ({ navigation }: any) => {
             >
               <View style={styles.optionLeft}>
                 <Store size={20} color={paymentMethod === 'COD' ? '#2563EB' : '#64748B'} />
-                <View>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={[styles.optionName, paymentMethod === 'COD' && styles.optionNameActive]}>
                     Bayar di Kasir
                   </Text>
@@ -413,7 +422,7 @@ export const CheckoutScreen = ({ navigation }: any) => {
       <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 14) }]}>
         <View style={styles.bottomPriceCol}>
           <Text style={styles.bottomLabel}>Total Tagihan</Text>
-          <Text style={styles.bottomValue}>{formatRupiah(grandTotal)}</Text>
+          <Text style={styles.bottomValue} numberOfLines={1} adjustsFontSizeToFit>{formatRupiah(grandTotal)}</Text>
         </View>
 
         <TouchableOpacity 
@@ -438,7 +447,7 @@ export const CheckoutScreen = ({ navigation }: any) => {
         onSelect={applySavedAddress}
         onRefresh={fetchAddresses}
       />
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -562,6 +571,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
     backgroundColor: '#F8FAFC',
     padding: 12,
     borderRadius: 14,
@@ -577,6 +587,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     flex: 1,
+    minWidth: 0,
   },
   optionName: {
     fontSize: 12,
@@ -656,6 +667,8 @@ const styles = StyleSheet.create({
   },
   bottomPriceCol: {
     flex: 1,
+    minWidth: 0,
+    marginRight: 10,
   },
   bottomLabel: {
     fontSize: 11,
@@ -669,9 +682,9 @@ const styles = StyleSheet.create({
   placeOrderBtn: {
     backgroundColor: '#2563EB',
     paddingVertical: 12,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     borderRadius: 14,
-    minWidth: 140,
+    minWidth: 124,
     alignItems: 'center',
   },
   placeOrderBtnText: {

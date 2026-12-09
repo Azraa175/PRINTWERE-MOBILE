@@ -49,22 +49,22 @@ export const LoginScreen = ({ navigation }: any) => {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <View style={[styles.container, { paddingTop: insets.top }]}>
-        {/* Top Bar */}
-        <View style={styles.topNav}>
-          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-            <ArrowLeft size={20} color="#0F172A" />
-          </TouchableOpacity>
-          <Text style={styles.topNavTitle}>Masuk Akun</Text>
-          <View style={{ width: 40 }} />
-        </View>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
+      {/* Top Bar */}
+      <View style={styles.topNav}>
+        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+          <ArrowLeft size={20} color="#0F172A" />
+        </TouchableOpacity>
+        <Text style={styles.topNavTitle}>Masuk Akun</Text>
+        <View style={{ width: 40 }} />
+      </View>
 
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: 40 + insets.bottom }]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -155,8 +155,8 @@ export const LoginScreen = ({ navigation }: any) => {
             </TouchableOpacity>
           </View>
         </ScrollView>
-      </View>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </View>
   );
 };
 
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F1F5F9', justifyContent: 'center', alignItems: 'center',
   },
   topNavTitle: { fontSize: 16, fontWeight: '800', color: '#0F172A' },
-  scrollContent: { padding: 20, paddingBottom: 50 },
+  scrollContent: { padding: 20, paddingBottom: 50, width: '100%', maxWidth: 480, alignSelf: 'center' },
   brandBox: { alignItems: 'center', marginBottom: 20, marginTop: 10 },
   brandLogo: {
     width: 72, height: 72, borderRadius: 22,

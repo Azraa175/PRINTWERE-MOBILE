@@ -13,6 +13,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   MapPin,
   X,
@@ -50,6 +51,7 @@ export const AddressBookModal: React.FC<AddressBookModalProps> = ({
   onSelect,
   onRefresh,
 }) => {
+  const insets = useSafeAreaInsets();
   const [view, setView] = useState<'list' | 'form'>('list');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -221,12 +223,12 @@ export const AddressBookModal: React.FC<AddressBookModalProps> = ({
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <KeyboardAvoidingView
         style={{ flex: 1, backgroundColor: '#F8FAFC' }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <View style={styles.header}>
+        <View style={[styles.header, Platform.OS === 'android' ? { paddingTop: Math.max(insets.top, 14) } : null]}>
           <View style={styles.headerLeft}>
             <MapPin size={18} color="#2563EB" />
-            <Text style={styles.headerTitle}>
+            <Text style={styles.headerTitle} numberOfLines={1}>
               {view === 'list' ? 'Alamat Tersimpan' : editingId ? 'Edit Alamat' : 'Tambah Alamat Baru'}
             </Text>
           </View>
@@ -235,7 +237,10 @@ export const AddressBookModal: React.FC<AddressBookModalProps> = ({
           </TouchableOpacity>
         </View>
 
-        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={[styles.body, { paddingBottom: Math.max(insets.bottom, 20) + 24 }]}
+          keyboardShouldPersistTaps="handled"
+        >
           {view === 'list' ? (
             <>
               <TouchableOpacity style={styles.addBtn} onPress={openAddForm}>
@@ -493,10 +498,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#E2E8F0',
   },
-  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headerTitle: { fontSize: 16, fontWeight: '800', color: '#0F172A' },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 0, marginRight: 8 },
+  headerTitle: { fontSize: 16, fontWeight: '800', color: '#0F172A', flexShrink: 1 },
   closeBtn: { padding: 6, borderRadius: 10, backgroundColor: '#F1F5F9' },
-  body: { padding: 16, gap: 12, paddingBottom: 40 },
+  body: { padding: 16, gap: 12, paddingBottom: 40, width: '100%', maxWidth: 640, alignSelf: 'center' },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -533,7 +538,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 4,
   },
-  badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  badgeRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, flex: 1, minWidth: 0, marginRight: 8 },
   labelBadge: {
     backgroundColor: '#F1F5F9',
     paddingHorizontal: 8,
@@ -564,8 +569,10 @@ const styles = StyleSheet.create({
   noteText: { fontSize: 11, color: '#64748B' },
   addrFooter: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
     marginTop: 8,
     paddingTop: 8,
     borderTopWidth: 1,
@@ -634,7 +641,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#CBD5E1',
     paddingHorizontal: 12,
-    height: 44,
+    paddingVertical: 10,
+    minHeight: 44,
     fontSize: 13,
     color: '#0F172A',
   },

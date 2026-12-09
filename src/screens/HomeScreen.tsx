@@ -10,6 +10,7 @@ import {
   RefreshControl,
   ActivityIndicator,
   TextInput,
+  useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -34,6 +35,9 @@ import { Product, Order, ORDER_STATUS_LABELS } from '../types';
 
 export const HomeScreen = ({ navigation }: any) => {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const numCols = width >= 900 ? 4 : width >= 600 ? 3 : 2;
+  const cardWidth = Math.floor((width - 32 - 12 * (numCols - 1)) / numCols);
   const { user } = useAuth();
   const { totalItems } = useCart();
   const [products, setProducts] = useState<Product[]>([]);
@@ -287,7 +291,7 @@ export const HomeScreen = ({ navigation }: any) => {
             {products.map((item) => (
               <TouchableOpacity
                 key={item.id}
-                style={styles.productCard}
+                style={[styles.productCard, { width: cardWidth }]}
                 activeOpacity={0.8}
                 onPress={() => navigation.navigate('ProductDetail', { productId: item.id })}
               >
@@ -669,11 +673,9 @@ const styles = StyleSheet.create({
   productGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
     gap: 12,
   },
   productCard: {
-    width: '48%',
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
     borderWidth: 1,
@@ -685,7 +687,7 @@ const styles = StyleSheet.create({
   },
   productImage: {
     width: '100%',
-    height: 120,
+    aspectRatio: 4 / 3,
     backgroundColor: '#F1F5F9',
   },
   recommendBadge: {
