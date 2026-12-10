@@ -93,6 +93,27 @@ export const api = {
     });
   },
 
+  sendPasswordResetOtp: async (identifier: string, channel: 'WA' | 'EMAIL') => {
+    return request('/api/auth/forgot-password/send-otp', {
+      method: 'POST',
+      body: JSON.stringify({ identifier, channel }),
+    });
+  },
+
+  verifyPasswordResetOtp: async (identifier: string, channel: 'WA' | 'EMAIL', code: string) => {
+    return request('/api/auth/forgot-password/verify-otp', {
+      method: 'POST',
+      body: JSON.stringify({ identifier, channel, code }),
+    });
+  },
+
+  resetPassword: async (resetToken: string, newPassword: string) => {
+    return request('/api/auth/forgot-password/reset', {
+      method: 'POST',
+      body: JSON.stringify({ resetToken, newPassword }),
+    });
+  },
+
   register: async (payload: { name: string; email: string; password: string; phone: string; phoneVerificationToken: string; address?: string }) => {
     return request('/api/mobile/register', {
       method: 'POST',

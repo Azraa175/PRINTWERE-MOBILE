@@ -128,6 +128,14 @@ export const LoginScreen = ({ navigation }: any) => {
                   }
                 </TouchableOpacity>
               </View>
+              <TouchableOpacity
+                style={{ alignSelf: 'flex-end', marginTop: 4 }}
+                onPress={() => navigation.navigate('ForgotPassword')}
+              >
+                <Text style={{ fontSize: 12, fontWeight: '700', color: '#2563EB' }}>
+                  Lupa kata sandi?
+                </Text>
+              </TouchableOpacity>
             </View>
 
             {/* Submit */}

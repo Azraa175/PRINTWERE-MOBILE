@@ -21,6 +21,7 @@ import { OrderDetailScreen } from '../screens/OrderDetailScreen';
 import { PaymentUploadScreen } from '../screens/PaymentUploadScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import { RegisterScreen } from '../screens/RegisterScreen';
+import { ForgotPasswordScreen } from '../screens/ForgotPasswordScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -97,6 +98,7 @@ export function AppNavigator() {
       <Stack.Screen name="PaymentUpload" component={PaymentUploadScreen} />
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="Register" component={RegisterScreen} />
+      <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
     </Stack.Navigator>
   );
 }
