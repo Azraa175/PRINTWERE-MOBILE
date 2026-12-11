@@ -43,7 +43,17 @@ export const CheckoutScreen = ({ navigation }: any) => {
   const [selectedAddress, setSelectedAddress] = useState<UserAddress | null>(null);
   const [addressModalVisible, setAddressModalVisible] = useState(false);
 
-  const [deliveryType, setDeliveryType] = useState<'PICKUP' | 'COURIER'>('PICKUP');
+  const [deliveryType, setDeliveryType] = useState<'PICKUP' | 'JNE_SAMEDAY' | 'GOSEND_GRAB'>('PICKUP');
+  const [shippingRates, setShippingRates] = useState<{
+    PICKUP: { cost: number; desc: string };
+    JNE_SAMEDAY: { cost: number; desc: string };
+    GOSEND_GRAB: { cost: number; desc: string };
+  }>({
+    PICKUP: { cost: 0, desc: 'Gratis ongkir' },
+    JNE_SAMEDAY: { cost: 15000, desc: 'RajaOngkir (≤ 1–2 kg)' },
+    GOSEND_GRAB: { cost: 12000, desc: 'Kurir instan dalam kota' },
+  });
+  const [calculatingShipping, setCalculatingShipping] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'TRANSFER' | 'QRIS' | 'COD'>('TRANSFER');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -76,7 +86,41 @@ export const CheckoutScreen = ({ navigation }: any) => {
     fetchAddresses();
   }, [fetchAddresses]);
 
-  const shippingCost = deliveryType === 'COURIER' ? 15000 : 0;
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      try {
+        setCalculatingShipping(true);
+        const res = await api.calculateShipping({
+          address: shippingAddress || selectedAddress?.fullAddress || '',
+          latitude: selectedAddress?.latitude ?? null,
+          longitude: selectedAddress?.longitude ?? null,
+          weightGrams: 1000,
+        });
+        if (res.success && Array.isArray(res.data?.options)) {
+          const next = {
+            PICKUP: { cost: 0, desc: 'Gratis ongkir' },
+            JNE_SAMEDAY: { cost: 15000, desc: 'RajaOngkir (≤ 1–2 kg)' },
+            GOSEND_GRAB: { cost: 12000, desc: 'Kurir instan dalam kota' },
+          };
+          for (const opt of res.data.options) {
+            if (opt.id === 'JNE_SAMEDAY') {
+              next.JNE_SAMEDAY = { cost: opt.cost, desc: `${opt.description} · ${opt.etd}` };
+            } else if (opt.id === 'GOSEND_GRAB') {
+              next.GOSEND_GRAB = { cost: opt.cost, desc: `${opt.description} · ${opt.etd}` };
+            }
+          }
+          setShippingRates(next);
+        }
+      } catch {
+        // Keep fallback rates on transient error
+      } finally {
+        setCalculatingShipping(false);
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [shippingAddress, selectedAddress]);
+
+  const shippingCost = shippingRates[deliveryType]?.cost ?? 0;
   const grandTotal = totalAmount + shippingCost;
 
   const formatRupiah = (val: number) => {
@@ -134,7 +178,12 @@ export const CheckoutScreen = ({ navigation }: any) => {
         paymentMethod,
         phone: recipientPhone.trim(),
         shippingAddress: fullShippingText,
-        shippingMethod: deliveryType === 'PICKUP' ? 'Ambil di Toko' : 'Kurir Standar (JNE/J&T)',
+        shippingMethod:
+          deliveryType === 'PICKUP'
+            ? 'Ambil di Toko'
+            : deliveryType === 'JNE_SAMEDAY'
+            ? 'JNE Same Day'
+            : 'GoSend / GrabExpress',
         shippingCost,
       });
 
@@ -299,9 +348,12 @@ export const CheckoutScreen = ({ navigation }: any) => {
 
         {/* Delivery Options */}
         <View style={styles.sectionCard}>
-          <View style={styles.sectionHeader}>
-            <Truck size={18} color="#2563EB" />
-            <Text style={styles.sectionTitle}>Pengiriman</Text>
+          <View style={[styles.sectionHeader, { justifyContent: 'space-between' }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Truck size={18} color="#2563EB" />
+              <Text style={styles.sectionTitle}>Pengiriman</Text>
+            </View>
+            {calculatingShipping && <ActivityIndicator size="small" color="#2563EB" />}
           </View>
 
           <View style={styles.optionsList}>
@@ -315,26 +367,42 @@ export const CheckoutScreen = ({ navigation }: any) => {
                   <Text style={[styles.optionName, deliveryType === 'PICKUP' && styles.optionNameActive]}>
                     Ambil di Toko
                   </Text>
-                  <Text style={styles.optionSub}>Gratis ongkir</Text>
+                  <Text style={styles.optionSub}>{shippingRates.PICKUP.desc}</Text>
                 </View>
               </View>
               <Text style={styles.optionCost}>Rp 0</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.optionCard, deliveryType === 'COURIER' && styles.optionCardActive]}
-              onPress={() => setDeliveryType('COURIER')}
+              style={[styles.optionCard, deliveryType === 'JNE_SAMEDAY' && styles.optionCardActive]}
+              onPress={() => setDeliveryType('JNE_SAMEDAY')}
             >
               <View style={styles.optionLeft}>
-                <Truck size={20} color={deliveryType === 'COURIER' ? '#2563EB' : '#64748B'} />
+                <Truck size={20} color={deliveryType === 'JNE_SAMEDAY' ? '#2563EB' : '#64748B'} />
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={[styles.optionName, deliveryType === 'COURIER' && styles.optionNameActive]}>
-                    Kurir Ekspedisi
+                  <Text style={[styles.optionName, deliveryType === 'JNE_SAMEDAY' && styles.optionNameActive]}>
+                    JNE Same Day
                   </Text>
-                  <Text style={styles.optionSub}>JNE / J&T (1-3 hari)</Text>
+                  <Text style={styles.optionSub}>{shippingRates.JNE_SAMEDAY.desc}</Text>
                 </View>
               </View>
-              <Text style={styles.optionCost}>Rp 15.000</Text>
+              <Text style={styles.optionCost}>{formatRupiah(shippingRates.JNE_SAMEDAY.cost)}</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.optionCard, deliveryType === 'GOSEND_GRAB' && styles.optionCardActive]}
+              onPress={() => setDeliveryType('GOSEND_GRAB')}
+            >
+              <View style={styles.optionLeft}>
+                <Truck size={20} color={deliveryType === 'GOSEND_GRAB' ? '#2563EB' : '#64748B'} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={[styles.optionName, deliveryType === 'GOSEND_GRAB' && styles.optionNameActive]}>
+                    GoSend / GrabExpress
+                  </Text>
+                  <Text style={styles.optionSub}>{shippingRates.GOSEND_GRAB.desc}</Text>
+                </View>
+              </View>
+              <Text style={styles.optionCost}>{formatRupiah(shippingRates.GOSEND_GRAB.cost)}</Text>
             </TouchableOpacity>
           </View>
         </View>

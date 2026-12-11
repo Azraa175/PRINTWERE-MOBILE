@@ -182,6 +182,18 @@ export const api = {
     });
   },
 
+  calculateShipping: async (payload: {
+    address?: string;
+    latitude?: number | null;
+    longitude?: number | null;
+    weightGrams?: number;
+  }) => {
+    return request('/api/shipping/calculate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
   // Addresses & Maps Place Search
   getAddresses: async () => {
     return request('/api/addresses');
