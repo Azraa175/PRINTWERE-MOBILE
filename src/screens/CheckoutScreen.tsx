@@ -51,7 +51,7 @@ export const CheckoutScreen = ({ navigation }: any) => {
   }>({
     PICKUP: { cost: 0, desc: 'Gratis ongkir' },
     JNE_SAMEDAY: { cost: 15000, desc: 'RajaOngkir (≤ 1–2 kg)' },
-    GOSEND_GRAB: { cost: 12000, desc: 'Kurir instan dalam kota' },
+    GOSEND_GRAB: { cost: 22000, desc: 'Kurir instan dalam kota' },
   });
   const [calculatingShipping, setCalculatingShipping] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'TRANSFER' | 'QRIS' | 'COD'>('TRANSFER');
@@ -100,7 +100,7 @@ export const CheckoutScreen = ({ navigation }: any) => {
           const next = {
             PICKUP: { cost: 0, desc: 'Gratis ongkir' },
             JNE_SAMEDAY: { cost: 15000, desc: 'RajaOngkir (≤ 1–2 kg)' },
-            GOSEND_GRAB: { cost: 12000, desc: 'Kurir instan dalam kota' },
+            GOSEND_GRAB: { cost: 22000, desc: 'Kurir instan dalam kota' },
           };
           for (const opt of res.data.options) {
             if (opt.id === 'JNE_SAMEDAY') {
