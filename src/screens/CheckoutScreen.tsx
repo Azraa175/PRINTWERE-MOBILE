@@ -173,7 +173,7 @@ export const CheckoutScreen = ({ navigation }: any) => {
             `No. Pesanan: ${createdOrder.orderNo}\nSilakan upload bukti pembayaran.`,
             [
               {
-                text: 'Upload Bukti',
+                text: 'Unggah Bukti',
                 onPress: () => navigation.replace('PaymentUpload', { orderId: createdOrder.id }),
               },
               {

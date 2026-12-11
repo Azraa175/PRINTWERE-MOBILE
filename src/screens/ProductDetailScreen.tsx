@@ -255,7 +255,7 @@ export const ProductDetailScreen = ({ route, navigation }: any) => {
         {/* Sizes Options */}
         {sizesList.length > 0 && (
           <View style={styles.optionSection}>
-            <Text style={styles.optionTitle}>Pilih Ukuran / Dimensi</Text>
+            <Text style={styles.optionTitle}>Pilih Ukuran</Text>
             <View style={styles.chipsRow}>
               {sizesList.map((sz) => {
                 const isSelected = selectedSize === sz;
@@ -296,7 +296,7 @@ export const ProductDetailScreen = ({ route, navigation }: any) => {
 
         {/* Design File Upload */}
         <View style={styles.optionSection}>
-          <Text style={styles.optionTitle}>Upload File Desain (Siap Cetak)</Text>
+          <Text style={styles.optionTitle}>Unggah Desain (Siap Cetak)</Text>
           <Text style={styles.optionSubtitle}>Format foto/gambar JPG, PNG, atau desain Anda</Text>
 
           {designFile ? (

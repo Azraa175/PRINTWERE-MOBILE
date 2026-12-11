@@ -311,7 +311,7 @@ export const OrdersScreen = ({ navigation }: any) => {
                         >
                           <CreditCard size={14} color="#FFFFFF" />
                           <Text style={styles.payNowBtnText}>
-                            {isRejected ? 'Upload Ulang' : 'Upload Bukti'}
+                            {isRejected ? 'Unggah Ulang' : 'Unggah Bukti'}
                           </Text>
                         </TouchableOpacity>
                       )
@@ -321,7 +321,7 @@ export const OrdersScreen = ({ navigation }: any) => {
                         onPress={() => navigation.navigate('OrderDetail', { orderId: order.id })}
                       >
                         <FileText size={14} color="#16A34A" />
-                        <Text style={styles.invoiceBtnText}>Lihat Invoice</Text>
+                        <Text style={styles.invoiceBtnText}>Lihat Faktur</Text>
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity

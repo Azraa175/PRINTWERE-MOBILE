@@ -108,7 +108,7 @@ export const LoginScreen = ({ navigation }: any) => {
 
             {/* Password */}
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Password</Text>
+              <Text style={styles.fieldLabel}>Kata Sandi</Text>
               <View style={styles.inputRow}>
                 <Lock size={18} color="#94A3B8" />
                 <TextInput

@@ -255,7 +255,7 @@ export const OrderDetailScreen = ({ route, navigation }: any) => {
               <FileText size={20} color="#FFFFFF" />
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={styles.invoiceCtaTitle}>Lihat Invoice Digital</Text>
+              <Text style={styles.invoiceCtaTitle}>Lihat Faktur Digital</Text>
               <Text style={styles.invoiceCtaSub}>Unduh & simpan faktur resmi PDF</Text>
             </View>
           </View>
@@ -306,7 +306,7 @@ export const OrderDetailScreen = ({ route, navigation }: any) => {
               >
                 <CreditCard size={15} color="#FFFFFF" />
                 <Text style={styles.uploadProofBtnText}>
-                  {isPaymentRejected ? 'Upload Ulang' : 'Upload Bukti'}
+                  {isPaymentRejected ? 'Unggah Ulang' : 'Unggah Bukti'}
                 </Text>
               </TouchableOpacity>
             )}
